@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+
+# Generated context packages and proposals contain shelf contents;
+# never commit them to a public repository.
+context-package*.md
+proposed*.md
+
+# A real shelf is private. If you keep one beside the code locally,
+# it must not be published with the software.
+shelf/
