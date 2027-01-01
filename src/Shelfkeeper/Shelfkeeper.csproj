@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <RootNamespace>Shelfkeeper</RootNamespace>
+    <Version>1.0.1</Version>
     <!-- No external packages in milestone 1: Markdown/JSONL files are the
          authoritative record. LiteDB indexing is a phase-2 idea. -->
   </PropertyGroup>

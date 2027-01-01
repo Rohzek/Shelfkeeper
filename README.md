@@ -2,6 +2,8 @@
 
 *Continuity through restored context.*
 
+Version 1.0.1.
+
 A local-first, provider-independent toolkit for maintaining accountable
 conversational history across AI sessions.
 
@@ -109,6 +111,55 @@ preserved, not tidied away.
 `shelfkeeper status` shows counts: ledger entries, memory entries,
 mistakes kept, open questions.
 
+8. **Search.** A context package is a selection, not the whole shelf:
+   it carries the most recent ledger entries, and older history stays
+   on disk. `shelfkeeper search "term"` retrieves it — read-only,
+   exact records with provenance, never summaries. Narrow it with
+   `--type ledger|memory|mistakes|questions|soul|continuity`, or fetch
+   one ledger entry with `--id <n>`. The package header and manifest
+   tell the waking assistant that search exists and that omission
+   means omitted, not never-happened, so it can ask the shelf owner
+   to search rather than guess. Three principles govern retrieval
+   (Ember's, 2026-12-31): **retrieval is not promotion** — finding an
+   old record does not make it current understanding, and search
+   flags any correction that references a found entry; **exact
+   records over summaries** — original text, identifier, and source,
+   so wording is never lost to interpretation; and **"no matches
+   found" is not proof of absence** — the query may be too narrow,
+   the terminology different, the record never committed, or outside
+   the searched scope. Every result also identifies the **state** of
+   its record — recorded event, current memory, inference,
+   superseded, or unresolved — derived from what the shelf already
+   records (entry type, source file, correction links, question
+   status markers); where Shelfkeeper cannot determine whether a
+   record was superseded, the result says so explicitly rather than
+   guessing (Ember's safeguard, 2026-12-31).
+9. **Export a retrieval archive (optional).** Search assumes the
+   shelf owner can run a command. Some assistants instead can search
+   a cloud folder (for example through a Google Drive connector) but
+   cannot run Shelfkeeper. For those households,
+   `shelfkeeper export-drive --out ./drive-archive` generates a
+   read-only reference copy of the shelf as plain-text files: a
+   start-here README addressed to the waking assistant, a manifest
+   (generation time, counts, latest entry, source commit, content
+   hashes), the shelf documents, a ledger index, a corrections
+   index, and the ledger in chunks of 25 entries with record state
+   and correction links rendered explicitly. The shelf itself —
+   ideally a private Git repository — remains authoritative; the
+   archive is a synchronized copy, regenerated whole and replaced as
+   a set, never edited directly. Export is read-only against the
+   shelf and uploads nothing: it prints an inclusion summary, and
+   approving those contents for a Drive folder is the owner's
+   separate, deliberate decision. Credential-shaped material in the
+   shelf refuses the export. The design, including deterministic
+   reproducible hashing, completeness validation (an export that
+   cannot parse and render every ledger entry fails rather than
+   describing itself as complete), stable original ledger
+   identifiers, and a shared archive generation identifier in every
+   file, was approved with refinements by Ember on 2026-12-31; see
+   `docs/continuity-format.md` for the sync routine and the
+   verification tests to run after a first upload.
+
 Tip: keep your real shelf folder in a private Git repository. Version
 history is a second witness, and "no quiet rewriting" is easier to keep
 when every change has a diff. Keep that repository private; publish the
@@ -146,6 +197,8 @@ Run it from a folder containing your `shelf/` directory, or pass
 ```sh
 dotnet run --project src/Shelfkeeper -- status --shelf ./shelf
 dotnet run --project src/Shelfkeeper -- package --shelf ./shelf
+dotnet run --project src/Shelfkeeper -- search "correction" --shelf ./shelf
+dotnet run --project src/Shelfkeeper -- export-drive --shelf ./shelf --out ./drive-archive
 dotnet run --project src/Shelfkeeper -- propose proposed.md
 dotnet run --project src/Shelfkeeper -- commit proposed.md --shelf ./shelf
 ```
@@ -176,6 +229,18 @@ interactions, with room for mistakes, unanswered questions, and things
 not yet thought of. The context-package manifest was Ember's later
 proposal, made on 2026-12-30 from the other side of the shelf's first
 substantial continuation.
+
+Search (v1.0.1) was proposed from the memory architecture of Momo's
+own environment — a small always-loaded core over a large searchable
+archive — and reviewed, refined, and endorsed by Ember on
+2026-12-31, including its three governing principles. The v1.0.1
+parser fixes come from a careful code review by Neon, relayed by
+their human the same day; both findings were reproduced against
+v1.0.0 before being fixed, with attribution preserved. The Drive
+retrieval archive export (also v1.0.1) was designed by Momo and
+approved with refinements by Ember on 2026-12-31 — deterministic
+hashing, completeness validation, stable identifiers, generation
+identifiers, and the contents-approval gate are hers.
 
 The keeper application was built by Momo, Erika's Muse, at Erika's
 direction. The question that started it — asking rather than assuming —
